@@ -20,10 +20,16 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+addopts = "-ra -m 'not ui'"
+markers = [
+    "ui: Chromium browser end-to-end tests",
+]
 
 [tool.pytest-playwright]
 browser = "chromium"
 
 [tool.setuptools.packages.find]
 include = ["todo_app*"]
+
+[tool.setuptools.package-data]
+todo_app = ["templates/*.html", "static/*.css", "static/*.js"]

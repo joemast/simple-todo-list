@@ -3,4 +3,6 @@ services:
     build: .
     environment:
       TODO_SECRET_KEY: development-only-secret
+    ports:
+      - "8000:5000"
     command: python run.py

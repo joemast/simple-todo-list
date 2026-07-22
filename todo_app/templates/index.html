@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Today List</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <main class="workspace">
+      <header class="masthead">
+        <p class="eyebrow">Personal task list</p>
+        <h1>Today List</h1>
+      </header>
+
+      <section class="todo-panel" aria-labelledby="todo-heading">
+        <h2 id="todo-heading">Tasks</h2>
+        <form id="todo-form">
+          <label for="new-todo">Add a task</label>
+          <div class="add-row">
+            <input id="new-todo" name="title" type="text" maxlength="200">
+            <button type="submit">Add</button>
+          </div>
+        </form>
+        <p id="feedback" class="feedback" role="alert" hidden></p>
+        <p id="empty-state" class="empty-state">Nothing here yet. Add the first task.</p>
+        <ul id="todo-list" class="todo-list" aria-live="polite"></ul>
+      </section>
+    </main>
+  </body>
+</html>

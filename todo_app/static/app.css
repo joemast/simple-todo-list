@@ -1,0 +1,56 @@
+:root {
+  --ink: #1f2933;
+  --muted: #52616b;
+  --paper: #f5f3ed;
+  --surface: #ffffff;
+  --line: #ccd5d8;
+  --accent: #b4472d;
+  --accent-dark: #87331f;
+  --success: #216869;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: repeating-linear-gradient(0deg, var(--paper), var(--paper) 31px, #e9e6dd 32px);
+  color: var(--ink);
+  font-family: Georgia, "Iowan Old Style", serif;
+  margin: 0;
+  min-height: 100vh;
+}
+
+button, input { font: inherit; }
+
+.workspace { margin: 0 auto; max-width: 760px; padding: 72px 24px; }
+
+.masthead { border-bottom: 4px solid var(--ink); margin-bottom: 28px; padding-bottom: 18px; }
+.eyebrow { color: var(--accent); font-family: "Avenir Next", sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0; margin: 0 0 8px; text-transform: uppercase; }
+h1, h2 { letter-spacing: 0; margin: 0; }
+h1 { font-size: 3.2rem; line-height: 1; }
+
+.todo-panel { background: var(--surface); border: 1px solid var(--line); box-shadow: 8px 8px 0 #d9ded8; padding: 28px; }
+h2 { font-size: 1.4rem; margin-bottom: 22px; }
+label { display: block; font-family: "Avenir Next", sans-serif; font-size: 0.9rem; font-weight: 700; margin-bottom: 7px; }
+.add-row { display: flex; gap: 10px; }
+input[type="text"] { border: 1px solid #809098; min-width: 0; padding: 10px 12px; width: 100%; }
+input:focus { outline: 3px solid #f1bf73; outline-offset: 2px; }
+button { background: var(--ink); border: 1px solid var(--ink); color: white; cursor: pointer; padding: 10px 14px; }
+button:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+.feedback { background: #fbe0d3; border-left: 4px solid var(--accent); margin: 18px 0 0; padding: 10px; }
+.empty-state { color: var(--muted); font-style: italic; margin: 26px 0; }
+.todo-list { list-style: none; margin: 22px 0 0; padding: 0; }
+.todo { align-items: center; border-top: 1px solid var(--line); display: grid; gap: 12px; grid-template-columns: auto 1fr auto; padding: 13px 0; }
+.todo input[type="checkbox"] { accent-color: var(--success); height: 19px; width: 19px; }
+.todo-title { overflow-wrap: anywhere; }
+.is-completed { color: var(--muted); text-decoration: line-through; }
+.actions { display: flex; gap: 6px; }
+.actions button { background: transparent; color: var(--accent-dark); padding: 6px 8px; }
+.actions button:hover { background: #fbe0d3; }
+
+@media (max-width: 560px) {
+  .workspace { padding: 36px 16px; }
+  h1 { font-size: 2.45rem; }
+  .todo-panel { padding: 20px; }
+  .todo { align-items: start; grid-template-columns: auto 1fr; }
+  .actions { grid-column: 2; }
+}

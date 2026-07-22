@@ -6,6 +6,7 @@ from flask import Flask
 from .api import api
 from .database import close_db, init_db
 from .session import ensure_session_id
+from .ui import ui
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -30,5 +31,6 @@ def create_app(test_config: dict | None = None) -> Flask:
         ensure_session_id()
 
     app.register_blueprint(api)
+    app.register_blueprint(ui)
 
     return app
