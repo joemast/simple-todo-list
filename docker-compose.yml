@@ -1,0 +1,6 @@
+services:
+  app:
+    build: .
+    environment:
+      TODO_SECRET_KEY: development-only-secret
+    command: python run.py
