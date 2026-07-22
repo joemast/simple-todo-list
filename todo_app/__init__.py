@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from flask import Flask
 
+from .api import api
 from .database import close_db, init_db
 from .session import ensure_session_id
 
@@ -27,5 +28,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     @app.before_request
     def create_browser_session() -> None:
         ensure_session_id()
+
+    app.register_blueprint(api)
 
     return app

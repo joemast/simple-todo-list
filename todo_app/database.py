@@ -13,8 +13,9 @@ def get_db() -> Any:
             connection.row_factory = sqlite3.Row
         elif database_url.startswith(("postgres://", "postgresql://")):
             import psycopg
+            from psycopg.rows import dict_row
 
-            connection = psycopg.connect(database_url)
+            connection = psycopg.connect(database_url, row_factory=dict_row)
         else:
             raise ValueError("DATABASE_URL must use sqlite or PostgreSQL")
 
@@ -67,5 +68,89 @@ def get_owned_todo(todo_id: int, session_id: str) -> Any:
             (todo_id, session_id),
         )
         return cursor.fetchone()
+    finally:
+        cursor.close()
+
+
+def create_todo(session_id: str, title: str) -> Any:
+    connection = get_db()
+    cursor = connection.cursor()
+    placeholder = "?" if isinstance(connection, sqlite3.Connection) else "%s"
+    returning_clause = "" if isinstance(connection, sqlite3.Connection) else " RETURNING *"
+    try:
+        cursor.execute(
+            f"INSERT INTO todos (session_id, title) VALUES ({placeholder}, {placeholder})"
+            f"{returning_clause}",
+            (session_id, title),
+        )
+        if isinstance(connection, sqlite3.Connection):
+            todo_id = cursor.lastrowid
+            connection.commit()
+            return get_owned_todo(todo_id, session_id)
+        todo = cursor.fetchone()
+        connection.commit()
+        return todo
+    finally:
+        cursor.close()
+
+
+def list_todos(session_id: str) -> list[Any]:
+    connection = get_db()
+    cursor = connection.cursor()
+    placeholder = "?" if isinstance(connection, sqlite3.Connection) else "%s"
+    try:
+        cursor.execute(
+            f"SELECT * FROM todos WHERE session_id = {placeholder} ORDER BY id",
+            (session_id,),
+        )
+        return list(cursor.fetchall())
+    finally:
+        cursor.close()
+
+
+def update_todo(todo_id: int, session_id: str, title: str | None, completed: bool | None) -> Any:
+    todo = get_owned_todo(todo_id, session_id)
+    if todo is None:
+        return None
+
+    updates: list[str] = []
+    values: list[Any] = []
+    if title is not None:
+        updates.append("title = {placeholder}")
+        values.append(title)
+    if completed is not None:
+        updates.append("completed = {placeholder}")
+        values.append(completed)
+    if not updates:
+        return todo
+
+    connection = get_db()
+    placeholder = "?" if isinstance(connection, sqlite3.Connection) else "%s"
+    cursor = connection.cursor()
+    try:
+        assignments = ", ".join(update.format(placeholder=placeholder) for update in updates)
+        cursor.execute(
+            f"UPDATE todos SET {assignments}, updated_at = CURRENT_TIMESTAMP "
+            f"WHERE id = {placeholder} AND session_id = {placeholder}",
+            (*values, todo_id, session_id),
+        )
+        connection.commit()
+    finally:
+        cursor.close()
+    return get_owned_todo(todo_id, session_id)
+
+
+def delete_todo(todo_id: int, session_id: str) -> bool:
+    connection = get_db()
+    cursor = connection.cursor()
+    placeholder = "?" if isinstance(connection, sqlite3.Connection) else "%s"
+    try:
+        cursor.execute(
+            f"DELETE FROM todos WHERE id = {placeholder} AND session_id = {placeholder}",
+            (todo_id, session_id),
+        )
+        deleted = cursor.rowcount == 1
+        connection.commit()
+        return deleted
     finally:
         cursor.close()
