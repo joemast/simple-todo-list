@@ -13,7 +13,8 @@ docker compose up --build app
 ```
 
 Open [http://localhost:8000](http://localhost:8000) in a browser. Stop the
-foreground process with `Ctrl+C`.
+foreground process with `Ctrl+C`. The application waits for PostgreSQL to be
+healthy and initializes its schema during startup.
 
 ## Run tests
 
@@ -21,6 +22,33 @@ Run the Stage 1 test suite in the application container:
 
 ```sh
 docker compose run --rm --no-deps app pytest
+```
+
+Run the unit and API suites in the application container:
+
+```sh
+docker compose run --rm --no-deps app pytest tests/unit tests/api
+```
+
+Run Chromium end-to-end tests against the Compose-hosted Flask and PostgreSQL
+services:
+
+```sh
+docker compose --profile test run --rm test-ui
+```
+
+Run the PostgreSQL-backed API smoke check:
+
+```sh
+docker compose exec -T app python scripts/compose_smoke.py
+```
+
+Show service logs, stop the stack, or remove PostgreSQL data:
+
+```sh
+docker compose logs -f
+docker compose down
+docker compose down -v
 ```
 
 ## API
@@ -47,5 +75,5 @@ page supports adding tasks, inline title edits, completion/reopen toggles, and
 deletion. Invalid input is shown as inline feedback without discarding the
 current page state.
 
-Chromium end-to-end coverage is run from the dedicated Docker Compose browser
-test service introduced with the complete Compose runtime.
+Chromium end-to-end coverage runs from the dedicated `test-ui` Docker Compose
+service against the Compose-hosted application and PostgreSQL database.

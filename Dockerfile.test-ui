@@ -1,0 +1,9 @@
+FROM mcr.microsoft.com/playwright/python:v1.61.0-noble
+
+WORKDIR /app
+
+COPY pyproject.toml ./
+COPY todo_app ./todo_app
+COPY tests ./tests
+
+RUN pip install --no-cache-dir ".[dev]"
