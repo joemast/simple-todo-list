@@ -56,6 +56,14 @@ Run the PostgreSQL-backed API smoke check:
 docker compose exec -T app python scripts/compose_smoke.py
 ```
 
+## Continuous integration
+
+GitHub Actions runs validation for pull requests targeting `main` and for
+pushes to `main`. It uses the same Docker Compose commands as local
+verification: unit/API pytest checks, Chromium browser tests against the
+Compose-hosted PostgreSQL stack, and the PostgreSQL API smoke check. Image
+publishing and deployment are not part of this workflow.
+
 Show service logs, stop the stack, or remove PostgreSQL data:
 
 ```sh
